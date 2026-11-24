@@ -1,0 +1,52 @@
+<main>
+  <header>
+    <h1>Battery fade explorer</h1>
+    <p>
+      How early can you tell when a battery cell is worn out? Four NASA test cells, two simple
+      forecasts, checked against what was measured.
+    </p>
+  </header>
+
+  @if (apiFailed()) {
+    <p class="notice" role="alert">
+      The API cannot be reached. Start the backend on port 8000 and reload this page.
+    </p>
+  }
+
+  <app-cell-picker [cells]="cells()" [selectedId]="selectedId()" (selected)="selectCell($event)" />
+
+  @if (cell(); as cell) {
+    <section class="card">
+      <div class="slider">
+        <label for="known">Discharges known</label>
+        <!-- [value] comes after [min] and [max]: a range input clamps a value to the limits it has at that moment. -->
+        <input
+          #slider
+          id="known"
+          type="range"
+          [min]="cell.min_known"
+          [max]="sliderMax()"
+          [value]="known()"
+          (input)="setKnown(slider.valueAsNumber)"
+        />
+        <output for="known">{{ known() }} of {{ cell.discharges }}</output>
+      </div>
+
+      <div class="forecast">
+        <app-fade-chart [cell]="cell" [prediction]="prediction()" [known]="known()" />
+        <app-result-panel [cell]="cell" [prediction]="prediction()" />
+      </div>
+    </section>
+  }
+
+  @if (backtest(); as backtest) {
+    <section class="card">
+      <app-backtest-table [backtest]="backtest" />
+    </section>
+  }
+
+  <footer>
+    Data: NASA Prognostics Center of Excellence, Li-ion Battery Aging Datasets (B. Saha and K.
+    Goebel, 2007).
+  </footer>
+</main>

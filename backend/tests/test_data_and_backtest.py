@@ -1,0 +1,60 @@
+from app import backtest
+from app.data import STUDY_CELLS, Cell, cells, read_cells
+from app.fade import METHODS, RECENT_WINDOW
+
+
+def test_the_four_study_cells_are_loaded_in_order():
+    loaded = cells()
+    assert tuple(loaded) == STUDY_CELLS
+    assert all(len(cell.capacity_ah) > 100 for cell in loaded.values())
+
+
+def test_threshold_is_80_percent_of_the_first_capacity():
+    cell = Cell("X", (2.0, 1.9, 1.7, 1.6, 1.5))
+    assert cell.threshold_ah == 1.6
+    assert cell.end_of_life == 4  # the first discharge at or below 1.6 Ah
+
+
+def test_end_of_life_is_none_for_a_cell_that_never_gets_there():
+    assert Cell("X", (2.0, 1.9, 1.8)).end_of_life is None
+
+
+def test_every_study_cell_reaches_its_end_of_life_in_the_data():
+    for cell in cells().values():
+        assert cell.end_of_life is not None
+        assert cell.end_of_life < len(cell.capacity_ah)
+
+
+def test_read_cells_skips_cells_that_were_not_asked_for(tmp_path):
+    table = tmp_path / "capacity.csv"
+    table.write_text("cell,discharge,capacity_ah,ambient_temp_c\nA,1,2.0,24\nB,1,1.9,24\nA,2,1.8,24\n", encoding="utf-8")
+    loaded = read_cells(table, wanted=("A",))
+    assert list(loaded) == ["A"]
+    assert loaded["A"].capacity_ah == (2.0, 1.8)
+
+
+def test_backtest_has_one_row_per_cell_share_and_method():
+    rows = backtest.run(cells())
+    assert len(rows) == len(STUDY_CELLS) * len(backtest.SHARES) * len(METHODS)
+    assert all(row.known >= RECENT_WINDOW for row in rows)
+    assert all(row.known < row.measured_end_of_life for row in rows)
+
+
+def test_backtest_summary_averages_absolute_errors():
+    rows = [
+        backtest.BacktestRow("A", 0.5, 30, 100, "whole_history", 110, 10),
+        backtest.BacktestRow("B", 0.5, 30, 80, "whole_history", 60, -20),
+        backtest.BacktestRow("A", 0.5, 30, 100, "recent_trend", None, None),
+        backtest.BacktestRow("B", 0.5, 30, 80, "recent_trend", 82, 2),
+    ]
+    summary = {(item.share, item.method): item for item in backtest.summarise(rows)}
+    assert summary[(0.5, "whole_history")].mean_absolute_error == 15.0
+    assert summary[(0.5, "recent_trend")].mean_absolute_error is None
+    assert summary[(0.5, "recent_trend")].cells_without_prediction == 1
+
+
+def test_late_in_life_both_methods_are_close_on_the_real_cells():
+    """With 90 % of the life known, neither method should be far off on these four cells."""
+    summary = backtest.summarise(backtest.run(cells()))
+    late = [item for item in summary if item.share == 0.9]
+    assert all(item.mean_absolute_error is not None and item.mean_absolute_error < 15 for item in late)

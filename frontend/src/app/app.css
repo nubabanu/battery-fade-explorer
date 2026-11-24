@@ -1,0 +1,72 @@
+main {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: 2rem 1rem 3rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+header p {
+  max-width: 42rem;
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+}
+
+.notice {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+
+.card {
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.slider {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.slider label {
+  font-weight: 600;
+}
+
+.slider input {
+  flex: 1 1 14rem;
+  accent-color: var(--accent);
+}
+
+.slider output {
+  min-width: 5.5rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.forecast {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 56rem) {
+  .forecast {
+    grid-template-columns: minmax(0, 1fr) 15rem;
+  }
+}
+
+footer {
+  color: var(--muted);
+  font-size: 0.875rem;
+}

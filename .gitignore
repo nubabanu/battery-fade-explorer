@@ -1,0 +1,20 @@
+# The NASA archive is 200 MB; scripts/prepare_data.py turns it into backend/data/capacity.csv
+data/raw/
+
+# Python
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Angular
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+
+# Editors and systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
