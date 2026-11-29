@@ -1,6 +1,10 @@
 # Battery fade explorer
 
-How early can you tell when a battery cell is worn out?
+[![CI](https://github.com/zuhalsicim/battery-fade-explorer/actions/workflows/ci.yml/badge.svg)](https://github.com/zuhalsicim/battery-fade-explorer/actions/workflows/ci.yml)
+
+How early can you tell when a battery cell is worn out? On these four NASA cells, at about half of its life. With half the life known, a straight line through the last 30 discharges is 13.5 discharges off on average, against 47 for a line through the whole history. With 40 % known, both are more than 65 discharges off. The cells lasted 61 to 124 discharges. The table under [What came out](#what-came-out) comes from [`backend/app/backtest.py`](backend/app/backtest.py), and a test checks it against the data in [CI](https://github.com/zuhalsicim/battery-fade-explorer/actions/workflows/ci.yml) on every push.
+
+To reproduce: `cd backend`, `pip install -r requirements-dev.txt`, `pytest`; the running API returns the same table at `GET /api/backtest` (see [Run it](#run-it)).
 
 This project takes four lithium-ion cells that NASA aged in the lab until they wore out. For each cell it makes two simple forecasts of the discharge at which the cell falls to 80 % of its first capacity, and checks every forecast against what was really measured. A battery either ages the way the forecast said or it does not, so the answer can be checked.
 
