@@ -12,9 +12,9 @@ follow it down to the threshold. They differ in which measurements they trust:
 from __future__ import annotations
 
 import math
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from statistics import median
-from typing import Callable, Sequence
 
 import numpy as np
 
@@ -88,7 +88,9 @@ class Prediction:
     error: int | None  # predicted minus measured; positive means "too late"
 
 
-def predict(capacity: Sequence[float], known: int, threshold: float, measured_end_of_life: int | None) -> list[Prediction]:
+def predict(
+    capacity: Sequence[float], known: int, threshold: float, measured_end_of_life: int | None
+) -> list[Prediction]:
     """Fit each method to the first `known` discharges and compare with what was measured."""
     if not MIN_KNOWN <= known <= len(capacity):
         raise ValueError(f"known must be between {MIN_KNOWN} and {len(capacity)}")

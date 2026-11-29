@@ -15,7 +15,7 @@ def averages() -> dict[tuple[int, str], float]:
 
 
 def test_readme_table_matches_the_backtest():
-    rows = re.findall(r"^\| (\d+) % \| ([\d.]+) \| ([\d.]+) \|$", README, flags=re.M)
+    rows = re.findall(r"^\| (\d+) % \| ([\d.]+) \| ([\d.]+) \|$", README, flags=re.MULTILINE)
     assert len(rows) == len(backtest.SHARES)
     found = averages()
     for share, whole, recent in rows:

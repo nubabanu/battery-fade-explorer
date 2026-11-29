@@ -1,0 +1,5 @@
+# Lines up to 120 characters, as in the other Python repositories.
+line-length = 120
+target-version = "py313"
+# The backend's package is app/, inside backend/.
+src = ["backend"]

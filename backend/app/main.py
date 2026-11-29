@@ -110,9 +110,7 @@ def list_cells() -> list[dict]:
 @app.get("/api/cells/{cell_id}", response_model=CellDetail)
 def get_cell(cell_id: str) -> dict:
     cell = cell_or_404(cell_id)
-    capacity = [
-        {"discharge": number, "capacity_ah": value} for number, value in enumerate(cell.capacity_ah, start=1)
-    ]
+    capacity = [{"discharge": number, "capacity_ah": value} for number, value in enumerate(cell.capacity_ah, start=1)]
     return {**summary_of(cell), "capacity": capacity}
 
 

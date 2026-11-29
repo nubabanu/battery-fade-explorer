@@ -27,7 +27,9 @@ def test_every_study_cell_reaches_its_end_of_life_in_the_data():
 
 def test_read_cells_skips_cells_that_were_not_asked_for(tmp_path):
     table = tmp_path / "capacity.csv"
-    table.write_text("cell,discharge,capacity_ah,ambient_temp_c\nA,1,2.0,24\nB,1,1.9,24\nA,2,1.8,24\n", encoding="utf-8")
+    table.write_text(
+        "cell,discharge,capacity_ah,ambient_temp_c\nA,1,2.0,24\nB,1,1.9,24\nA,2,1.8,24\n", encoding="utf-8"
+    )
     loaded = read_cells(table, wanted=("A",))
     assert list(loaded) == ["A"]
     assert loaded["A"].capacity_ah == (2.0, 1.8)
