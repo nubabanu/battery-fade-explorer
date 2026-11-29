@@ -6,6 +6,7 @@ backend/.venv/
 __pycache__/
 *.pyc
 .pytest_cache/
+.coverage
 
 # Angular
 frontend/node_modules/
