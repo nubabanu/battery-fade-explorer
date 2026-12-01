@@ -49,3 +49,5 @@ def test_backtest_has_a_summary_line_per_share_and_method():
     assert len(body["summary"]) == 6 * 2
     assert len(body["rows"]) == 4 * 6 * 2
     assert {item["method"] for item in body["summary"]} == {"whole_history", "recent_trend"}
+    assert len(body["fixed_discharge_summary"]) == 6 * 2
+    assert all(row["known"] < row["measured_end_of_life"] for row in body["fixed_discharge_rows"])

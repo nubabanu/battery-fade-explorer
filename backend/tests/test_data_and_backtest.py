@@ -60,3 +60,19 @@ def test_late_in_life_both_methods_are_close_on_the_real_cells():
     summary = backtest.summarise(backtest.run(cells()))
     late = [item for item in summary if item.share == 0.9]
     assert all(item.mean_absolute_error is not None and item.mean_absolute_error < 15 for item in late)
+
+
+def test_fixed_discharge_backtest_evaluates_only_cells_still_alive():
+    loaded = {
+        **cells(),
+        "UNWORN": Cell("UNWORN", (2.0,) * 40),
+    }
+    rows = backtest.run_at_discharges(loaded)
+    assert all(row.known < row.measured_end_of_life for row in rows)
+    assert all(row.cell != "UNWORN" for row in rows)
+    summaries = {(item.known, item.method): item for item in backtest.summarise_at_discharges(rows)}
+    # At 30 discharges all 4 study cells (EOL 61..124) are still active; at 90 only the 2 longer-lived cells remain.
+    assert summaries[(30, "recent_trend")].active_cells == 4
+    assert summaries[(90, "recent_trend")].active_cells == 2
+    empty = backtest.summarise_at_discharges([], checkpoints=(200,))
+    assert all(item.active_cells == 0 and item.mean_absolute_error is None for item in empty)

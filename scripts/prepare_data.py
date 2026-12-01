@@ -18,21 +18,22 @@ import io
 import sys
 import zipfile
 from pathlib import Path
+from typing import Any
 
 from scipy.io import loadmat
 
 
-def discharge_rows(cell: str, mat_bytes: bytes) -> list[dict]:
+def discharge_rows(cell: str, mat_bytes: bytes) -> list[dict[str, Any]]:
     """Read one cell file and return a row for every discharge that has a capacity."""
     mat = loadmat(io.BytesIO(mat_bytes), squeeze_me=True, struct_as_record=False)
-    rows: list[dict] = []
+    rows: list[dict[str, Any]] = []
     number = 0
     for run in mat[cell].cycle:
         if run.type != "discharge":
             continue
         capacity = getattr(run.data, "Capacity", None)
         # A few runs were aborted by the test stand and have no capacity value.
-        if capacity is None or not isinstance(capacity, (int, float)):
+        if capacity is None or not isinstance(capacity, int | float):
             continue
         number += 1
         rows.append(
@@ -46,9 +47,9 @@ def discharge_rows(cell: str, mat_bytes: bytes) -> list[dict]:
     return rows
 
 
-def read_archive(archive: Path) -> list[dict]:
+def read_archive(archive: Path) -> list[dict[str, Any]]:
     """Walk the outer archive and its inner archives; read each cell once."""
-    rows: list[dict] = []
+    rows: list[dict[str, Any]] = []
     seen: set[str] = set()
     with zipfile.ZipFile(archive) as outer:
         for inner_name in sorted(outer.namelist()):

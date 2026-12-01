@@ -123,6 +123,7 @@ scripts/prepare_data.py   NASA archive to capacity table
 ## Limits
 
 - A straight line is not a model of how a battery ages. It is the simplest thing that can be checked, and the point of the project is the checking.
+- Conditioning on "share of life known" aligns cells of different lifetimes (`61` to `124` discharges) retrospectively using `end_of_life`; `GET /api/backtest` also exposes prospective fixed-discharge checkpoints (`30` to `90` discharges, `fixed_discharge_summary`) evaluated only on cells still above threshold at that cycle.
 - The end of life is set at 80 % of the first measured capacity. Other definitions give other numbers.
 - All four cells come from one test series at one temperature.
 

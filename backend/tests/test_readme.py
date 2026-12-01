@@ -9,7 +9,7 @@ from app.data import cells
 README = (Path(__file__).resolve().parents[2] / "README.md").read_text(encoding="utf-8")
 
 
-def averages() -> dict[tuple[int, str], float]:
+def averages() -> dict[tuple[int, str], float | None]:
     summaries = backtest.summarise(backtest.run(cells()))
     return {(round(100 * s.share), s.method): s.mean_absolute_error for s in summaries}
 
@@ -24,7 +24,7 @@ def test_readme_table_matches_the_backtest():
 
 
 def test_readme_end_of_life_figures_match_the_data():
-    lives = sorted(cell.end_of_life for cell in cells().values())
+    lives = sorted(cell.end_of_life for cell in cells().values() if cell.end_of_life is not None)
     assert f"after {lives[0]}, {lives[1]}, {lives[2]} and {lives[3]} discharges" in README
     assert f"lasted {lives[0]} to {lives[-1]} discharges" in README
 

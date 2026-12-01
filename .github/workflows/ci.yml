@@ -37,6 +37,9 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -r requirements-dev.txt
+      - run: mypy
+      - run: vulture
+      - run: lint-imports
       - run: coverage run -m pytest -q
       - name: Coverage table in the run summary
         if: ${{ !cancelled() }}
@@ -59,3 +62,14 @@ jobs:
       - run: npm ci
       - run: npm run test:ci
       - run: npm run build
+
+  dependency-review:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high

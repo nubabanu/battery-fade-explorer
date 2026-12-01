@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -74,12 +76,32 @@ class BacktestSummary(BaseModel):
     cells_without_prediction: int
 
 
+class FixedDischargeRow(BaseModel):
+    cell: str
+    known: int
+    measured_end_of_life: int
+    method: str
+    predicted_end_of_life: int | None
+    error: int | None
+
+
+class FixedDischargeSummary(BaseModel):
+    known: int
+    method: str
+    label: str
+    active_cells: int
+    mean_absolute_error: float | None
+    cells_without_prediction: int
+
+
 class BacktestResponse(BaseModel):
     summary: list[BacktestSummary]
     rows: list[BacktestRow]
+    fixed_discharge_summary: list[FixedDischargeSummary]
+    fixed_discharge_rows: list[FixedDischargeRow]
 
 
-def summary_of(cell: Cell) -> dict:
+def summary_of(cell: Cell) -> dict[str, Any]:
     return {
         "id": cell.id,
         "discharges": len(cell.capacity_ah),
@@ -103,19 +125,21 @@ def health() -> dict[str, str]:
 
 
 @app.get("/api/cells", response_model=list[CellSummary])
-def list_cells() -> list[dict]:
+def list_cells() -> list[dict[str, Any]]:
     return [summary_of(cell) for cell in cells().values()]
 
 
 @app.get("/api/cells/{cell_id}", response_model=CellDetail)
-def get_cell(cell_id: str) -> dict:
+def get_cell(cell_id: str) -> dict[str, Any]:
     cell = cell_or_404(cell_id)
     capacity = [{"discharge": number, "capacity_ah": value} for number, value in enumerate(cell.capacity_ah, start=1)]
     return {**summary_of(cell), "capacity": capacity}
 
 
 @app.get("/api/cells/{cell_id}/prediction", response_model=PredictionResponse)
-def get_prediction(cell_id: str, known: int = Query(..., description="How many discharges count as known")) -> dict:
+def get_prediction(
+    cell_id: str, known: int = Query(..., description="How many discharges count as known")
+) -> dict[str, Any]:
     cell = cell_or_404(cell_id)
     try:
         predictions = predict(cell.capacity_ah, known, cell.threshold_ah, cell.end_of_life)
@@ -141,9 +165,13 @@ def get_prediction(cell_id: str, known: int = Query(..., description="How many d
 
 
 @app.get("/api/backtest", response_model=BacktestResponse)
-def get_backtest() -> dict:
-    rows = backtest.run(cells())
+def get_backtest() -> dict[str, Any]:
+    loaded = cells()
+    rows = backtest.run(loaded)
+    fixed_rows = backtest.run_at_discharges(loaded)
     return {
         "summary": [vars(item) for item in backtest.summarise(rows)],
         "rows": [vars(row) for row in rows],
+        "fixed_discharge_summary": [vars(item) for item in backtest.summarise_at_discharges(fixed_rows)],
+        "fixed_discharge_rows": [vars(row) for row in fixed_rows],
     }

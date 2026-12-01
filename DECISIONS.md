@@ -16,9 +16,9 @@ One file, `.pre-commit-config.yaml`, lists every check with a pinned version. Th
 
 One fast tool for lint, import order and formatting. Ruff did not run here before. The settings are ruff's default rules and lines up to 120 characters, as in the other repositories; formatting changed only the layout (the syntax tree of every file is the same). `Callable` and `Sequence` now come from `collections.abc` instead of `typing`, and `re.M` is spelled `re.MULTILINE`: the same objects under their current names. Rejected: flake8, isort and black, three tools for what ruff does alone.
 
-### No type checker yet
+### mypy --strict, vulture and import-linter
 
-On 29 Nov 2026 `mypy --strict` reported 37 errors in 6 of 9 files (the backend). 34 of them are missing type annotations (`no-untyped-def`, `no-untyped-call`, `type-arg`); the other 3 need reading one by one. Adding the annotations touches most functions, so it is a change of its own, reviewed on its own, not a lint fix. Until then mypy is not a hook.
+`mypy --strict` checks `backend/app/`, `backend/tests/` and `scripts/prepare_data.py` in CI (`ci.yml` job `backend`). `vulture` enforces the zero-dead-code rule automatically, and `import-linter` enforces both top-down layering (`app.main` -> `app.backtest` -> `app.fade | app.data`) and mutual independence between the pure estimation rules in `app.fade` and the CSV loader in `app.data`. Rejected: running `mypy` inside pre-commit's isolated virtualenv without FastAPI and Pydantic installed.
 
 ### typos
 
@@ -59,3 +59,13 @@ GitHub's code scanning for the Python code: injection, path traversal, unsafe de
 ### AGENTS.md
 
 The contributor guide (setup, checks, layout, rules for every change) is `AGENTS.md`, the file name that coding tools also read, so there is one guide for everyone. Rejected: rules spread over the README, where nobody looks for them before a change.
+
+## Fade estimation and backtest design
+
+### Theil-Sen median slope over a 30-discharge window vs ordinary least squares
+
+Lithium-ion capacity curves exhibit both regime shifts (slow early fade followed by accelerated knee degradation on B0005 and B0007) and transient rest-recovery spikes (B0018 around discharges 50 to 60). Ordinary least squares over the whole history lags behind late-stage acceleration, while OLS on a short window is levered by single rest-recovery jumps. Computing the exact pairwise Theil-Sen median slope and Hodges-Lehmann-style median intercept (`median(y_i - m * x_i)`) over `RECENT_WINDOW = 30` discharges costs at most `30 * 29 / 2 = 435` pair slopes in pure Python/NumPy while achieving a ~29.3% breakdown point against isolated recovery spikes.
+
+### Retrospective life-share vs prospective fixed-discharge backtesting
+
+Aligning cells with different lifetimes (`61, 75, 101, 124` discharges) at `40 % .. 90 %` of measured end of life (`backtest.run`) makes cross-cell stage comparisons readable in the summary table, but conditions the evaluation checkpoint `round(share * end_of_life)` on the realized lifetime. `backtest.run_at_discharges` (`GET /api/backtest` fields `fixed_discharge_summary` and `fixed_discharge_rows`) complements that table with prospective fixed-cycle checkpoints (`30, 40, 50, 60, 75, 90` discharges) evaluated strictly on cells that have not yet crossed threshold (`known < end_of_life`), reporting `active_cells` at each horizon as shorter-lived cells drop out.

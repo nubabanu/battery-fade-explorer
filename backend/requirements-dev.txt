@@ -3,3 +3,6 @@ pytest>=8
 httpx2>=2.0
 scipy>=1.14
 coverage>=7.18
+mypy==2.4.1
+vulture==2.16
+import-linter==2.17

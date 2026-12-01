@@ -1,0 +1,49 @@
+[project]
+name = "battery-fade-explorer-backend"
+version = "0.1.0"
+requires-python = ">=3.12"
+
+[tool.mypy]
+python_version = "3.13"
+files = ["app", "tests", "../scripts/prepare_data.py"]
+strict = true
+
+[[tool.mypy.overrides]]
+module = ["scipy.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = [
+    "tests.*",
+    "test_api",
+    "test_data_and_backtest",
+    "test_fade",
+    "test_readme",
+]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+disallow_untyped_calls = false
+
+[tool.vulture]
+paths = ["app", "../scripts/prepare_data.py"]
+min_confidence = 80
+
+[tool.importlinter]
+root_package = "app"
+
+[[tool.importlinter.contracts]]
+name = "HTTP routes -> backtest -> fade estimation and data loader"
+type = "layers"
+layers = [
+    "app.main",
+    "app.backtest",
+    "app.fade | app.data",
+]
+
+[[tool.importlinter.contracts]]
+name = "Fade estimation math and CSV data loader stay independent"
+type = "independence"
+modules = [
+    "app.fade",
+    "app.data",
+]
