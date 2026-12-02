@@ -38,3 +38,7 @@ updates:
     groups:
       frontend:
         patterns: ["*"]
+    ignore:
+      # Angular 22 compiler requires typescript >= 6.0 < 6.1
+      - dependency-name: typescript
+        versions: [">= 6.1.0"]
