@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Zuhal Karadavut
+
 import { backtestChartOption, percent, rowsByShare } from './backtest-chart-option';
 import { BacktestSummary } from './battery-api';
 

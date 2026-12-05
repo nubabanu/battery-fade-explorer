@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 from app import backtest
 from app.data import STUDY_CELLS, Cell, cells, read_cells
 from app.fade import METHODS, RECENT_WINDOW

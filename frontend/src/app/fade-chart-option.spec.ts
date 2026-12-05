@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Zuhal Karadavut
+
 import { CellDetail, MethodPrediction, Prediction } from './battery-api';
 import type { ChartOption } from './echarts-setup';
 import { fadeChartOption, lastDischargeOnChart } from './fade-chart-option';

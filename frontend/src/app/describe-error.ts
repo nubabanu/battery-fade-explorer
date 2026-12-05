@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Zuhal Karadavut
+
 import { MethodPrediction } from './battery-api';
 
 /** Says in plain words how far a forecast is from the measured end of life. */

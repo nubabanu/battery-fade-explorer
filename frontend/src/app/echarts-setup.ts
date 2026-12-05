@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Zuhal Karadavut
+
 import { LineChart, LineSeriesOption, ScatterChart, ScatterSeriesOption } from 'echarts/charts';
 import {
   GridComponent,

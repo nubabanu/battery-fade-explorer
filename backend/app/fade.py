@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """Two simple ways to say when a cell will reach its end-of-life threshold.
 
 Both draw a straight line through capacity measurements that are already known and

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Zuhal Karadavut
+
 import { Component, input } from '@angular/core';
 
 import { CellSummary, MethodPrediction, Prediction } from './battery-api';

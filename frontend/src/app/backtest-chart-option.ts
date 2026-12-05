@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Zuhal Karadavut
+
 import { BacktestSummary } from './battery-api';
 import { axisLook, chartColours } from './chart-colours';
 import type { ChartOption } from './echarts-setup';

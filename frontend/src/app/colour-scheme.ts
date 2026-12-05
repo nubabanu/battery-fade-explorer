@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Zuhal Karadavut
+
 import { Injectable, signal } from '@angular/core';
 
 /** Tells the charts whether the system asks for a dark page, and when that changes. */

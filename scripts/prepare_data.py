@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """Turn NASA's battery ageing archive into one small table of capacity per discharge.
 
 Source: NASA Prognostics Center of Excellence, "Li-ion Battery Aging Datasets"

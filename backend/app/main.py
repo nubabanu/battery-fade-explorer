@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """HTTP interface: cells, their capacity curves, predictions and the backtest."""
 
 from __future__ import annotations

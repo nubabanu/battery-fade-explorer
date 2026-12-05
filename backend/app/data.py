@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """Loads the capacity table and describes each cell of the study."""
 
 from __future__ import annotations

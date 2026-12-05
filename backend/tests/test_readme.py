@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """The table and the figures quoted in the README are what the backtest gives today."""
 
 import re

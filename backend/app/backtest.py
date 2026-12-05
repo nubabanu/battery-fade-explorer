@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """Checks both methods against the measured end of life, by life share and by fixed discharge count."""
 
 from __future__ import annotations

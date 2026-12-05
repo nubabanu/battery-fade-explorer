@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 import pytest
 
 from app.fade import Line, crossing, predict, recent_trend, whole_history
