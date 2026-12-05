@@ -130,3 +130,5 @@ scripts/prepare_data.py   NASA archive to capacity table
 ## Licence
 
 The code is under the MIT licence ([LICENSE](LICENSE)). The measurements are NASA's; see "The data" above.
+
+**Author:** [Zuhal Karadavut (Zuhal Sicim · @zuhalsicim)](https://zuhalsicimkaradavut.com)
