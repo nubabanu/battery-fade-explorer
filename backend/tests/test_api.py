@@ -3,6 +3,8 @@
 
 from fastapi.testclient import TestClient
 
+from app.backtest import quadratic_end_of_life_errors
+from app.data import cells
 from app.main import app
 
 client = TestClient(app)
@@ -54,3 +56,4 @@ def test_backtest_has_a_summary_line_per_share_and_method():
     assert {item["method"] for item in body["summary"]} == {"whole_history", "recent_trend"}
     assert len(body["fixed_discharge_summary"]) == 6 * 2
     assert all(row["known"] < row["measured_end_of_life"] for row in body["fixed_discharge_rows"])
+    assert body["quadratic_half_life_errors"] == quadratic_end_of_life_errors(cells())

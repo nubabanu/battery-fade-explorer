@@ -1,7 +1,12 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Zuhal Karadavut
 
-"""Checks both methods against the measured end of life, by life share and by fixed discharge count."""
+"""Checks forecasts against the measured end of life, by life share and by fixed discharge count.
+
+The summary table is the two straight lines only. A quadratic on the same known
+discharges is reported separately: it can miss the threshold, and folding that
+into the table would drop the published averages.
+"""
 
 from __future__ import annotations
 
@@ -9,7 +14,7 @@ from dataclasses import dataclass
 from statistics import mean
 
 from .data import Cell
-from .fade import METHODS, MIN_KNOWN, RECENT_WINDOW, predict
+from .fade import METHODS, MIN_KNOWN, RECENT_WINDOW, predict, quadratic_crossing, quadratic_history
 
 # Share of the measured life that is treated as already known (retrospective comparison across cell lifetimes).
 SHARES = (0.4, 0.5, 0.6, 0.7, 0.8, 0.9)
@@ -61,6 +66,25 @@ class FixedDischargeSummary:
 def known_at(share: float, end_of_life: int) -> int:
     """Discharges known at this share of life; never fewer than the recent-trend window."""
     return max(round(share * end_of_life), RECENT_WINDOW, MIN_KNOWN)
+
+
+def quadratic_end_of_life_errors(loaded: dict[str, Cell], share: float = 0.5) -> list[int | None]:
+    """Signed end-of-life miss of a quadratic fit at this share of life, in `loaded` order.
+
+    Predicted minus measured. None when the curve never reaches the threshold, or the
+    cell has no measured end of life. The fit sees only the known prefix, the same
+    discharges the whole-history line uses at this checkpoint.
+    """
+    errors: list[int | None] = []
+    for cell in loaded.values():
+        end_of_life = cell.end_of_life
+        if end_of_life is None:
+            errors.append(None)
+            continue
+        known = known_at(share, end_of_life)
+        predicted = quadratic_crossing(quadratic_history(cell.capacity_ah[:known]), cell.threshold_ah, known)
+        errors.append(None if predicted is None else predicted - end_of_life)
+    return errors
 
 
 def run(cells: dict[str, Cell]) -> list[BacktestRow]:

@@ -2,6 +2,7 @@
 # Copyright (c) 2026 Zuhal Karadavut
 
 from app import backtest
+from app.backtest import quadratic_end_of_life_errors
 from app.data import STUDY_CELLS, Cell, cells, read_cells
 from app.fade import METHODS, RECENT_WINDOW
 
@@ -20,6 +21,12 @@ def test_threshold_is_80_percent_of_the_first_capacity():
 
 def test_end_of_life_is_none_for_a_cell_that_never_gets_there():
     assert Cell("X", (2.0, 1.9, 1.8)).end_of_life is None
+
+
+def test_quadratic_miss_is_none_when_the_cell_has_no_end_of_life():
+    unworn = Cell("UNWORN", tuple(2.0 - 0.001 * step for step in range(40)))
+    assert unworn.end_of_life is None
+    assert quadratic_end_of_life_errors({"UNWORN": unworn}) == [None]
 
 
 def test_every_study_cell_reaches_its_end_of_life_in_the_data():

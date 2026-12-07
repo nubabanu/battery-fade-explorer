@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/zuhalsicim/battery-fade-explorer/actions/workflows/ci.yml/badge.svg)](https://github.com/zuhalsicim/battery-fade-explorer/actions/workflows/ci.yml)
 
-How early can you tell when a battery cell is worn out? On these four NASA cells, at about half of its life. With half the life known, a straight line through the last 30 discharges is 13.5 discharges off on average, against 47 for a line through the whole history. With 40 % known, both are more than 65 discharges off. The cells lasted 61 to 124 discharges. The table under [What came out](#what-came-out) comes from [`backend/app/backtest.py`](backend/app/backtest.py), and a test checks it against the data in [CI](https://github.com/zuhalsicim/battery-fade-explorer/actions/workflows/ci.yml) on every push.
+How early can you tell when a battery cell is worn out? On these four NASA cells, at about half of its life. With half the life known, a straight line through the last 30 discharges is 13.5 discharges off on average, against 47 for a line through the whole history. A quadratic through those same known discharges is an additional model and is 18 discharges off on average where the curve reaches the threshold; it never does for B0006, so 18 does not replace 13.5 or 47. With 40 % known, both are more than 65 discharges off. The cells lasted 61 to 124 discharges. The table under [What came out](#what-came-out) comes from [`backend/app/backtest.py`](backend/app/backtest.py), and a test checks it against the data in [CI](https://github.com/zuhalsicim/battery-fade-explorer/actions/workflows/ci.yml) on every push.
 
 To reproduce: `cd backend`, `pip install -r requirements-dev.txt`, `pytest`; the running API returns the same table at `GET /api/backtest` (see [Run it](#run-it)).
 
@@ -30,7 +30,7 @@ Both draw a straight line through the capacity values that are already known and
 | Whole history | Least squares through every known discharge | Use all the data there is |
 | Recent trend | Through the last 30 known discharges; the slope is the median of the slopes between all pairs of points (Theil-Sen) | A cell does not age at the same speed all its life, and the median is not thrown by single outliers |
 
-The code is in [`backend/app/fade.py`](backend/app/fade.py), about 100 lines.
+The code is in [`backend/app/fade.py`](backend/app/fade.py).
 
 ## What came out
 
@@ -94,7 +94,7 @@ Both run on every push through GitHub Actions ([`.github/workflows/ci.yml`](.git
 | `GET /api/cells` | The four cells with number of discharges, first capacity, threshold and measured end of life |
 | `GET /api/cells/{id}` | The same, plus the capacity of every discharge |
 | `GET /api/cells/{id}/prediction?known=60` | Both forecasts made from the first 60 discharges, each with its line, the forecast end of life and the error |
-| `GET /api/backtest` | Every forecast at 40 % to 90 % of each cell's life, and the averages in the table above |
+| `GET /api/backtest` | Every forecast at 40 % to 90 % of each cell's life, the averages in the table above, and `quadratic_half_life_errors` |
 
 ## The data
 
@@ -112,7 +112,7 @@ The archive has 34 cells. The project uses four of them: B0005, B0006, B0007 and
 
 ```
 backend/app/data.py       loads the capacity table, defines threshold and end of life
-backend/app/fade.py       the two forecasts
+backend/app/fade.py       the two straight-line forecasts and the quadratic fit
 backend/app/backtest.py   checks the forecasts at several points of a cell's life
 backend/app/main.py       the HTTP interface
 backend/tests/            unit tests and API tests
@@ -122,7 +122,7 @@ scripts/prepare_data.py   NASA archive to capacity table
 
 ## Limits
 
-- A straight line is not a model of how a battery ages. It is the simplest thing that can be checked, and the point of the project is the checking.
+- A straight line is not a model of how a battery ages. It is the simplest thing that can be checked, which is why the page draws one. A quadratic through the same known discharges is an additional model, reported above; it is not fitted in place of either straight line. When that curve never reaches the threshold there is no end of life to score, so its average is not a four-cell figure and does not replace 13.5 or 47.
 - Conditioning on "share of life known" aligns cells of different lifetimes (`61` to `124` discharges) retrospectively using `end_of_life`; `GET /api/backtest` also exposes prospective fixed-discharge checkpoints (`30` to `90` discharges, `fixed_discharge_summary`) evaluated only on cells still above threshold at that cycle.
 - The end of life is set at 80 % of the first measured capacity. Other definitions give other numbers.
 - All four cells come from one test series at one temperature.
