@@ -8,6 +8,7 @@ import { EMPTY, Subject, catchError, debounceTime, switchMap } from 'rxjs';
 import { BacktestTable } from './backtest-table';
 import { Backtest, BatteryApi, CellDetail, CellSummary, Prediction } from './battery-api';
 import { CellPicker } from './cell-picker';
+import { defaultKnown, maxKnown } from './default-known';
 import { FadeChart } from './fade-chart';
 import { ResultPanel } from './result-panel';
 
@@ -97,15 +98,4 @@ export class App {
     this.known.set(known);
     this.predictionRequests.next({ cellId: cell.id, known });
   }
-}
-
-/** Past the measured end of life there is nothing left to forecast, so the slider stops just before it. */
-function maxKnown(cell: CellSummary): number {
-  return cell.end_of_life === null ? cell.discharges : cell.end_of_life - 1;
-}
-
-function defaultKnown(cell: CellSummary): number {
-  const life = cell.end_of_life ?? cell.discharges;
-  const halfOfLife = Math.max(30, Math.round(0.5 * life));
-  return Math.min(halfOfLife, maxKnown(cell));
 }

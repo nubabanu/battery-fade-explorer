@@ -86,3 +86,16 @@ def test_fixed_discharge_backtest_evaluates_only_cells_still_alive():
     assert summaries[(90, "recent_trend")].active_cells == 2
     empty = backtest.summarise_at_discharges([], checkpoints=(200,))
     assert all(item.active_cells == 0 and item.mean_absolute_error is None for item in empty)
+
+
+def test_half_life_checkpoint_is_half_even_for_b0006_and_b0005():
+    """The committed series uses Python half-even round: B0006 is 30 and B0005 is 50.
+
+    Half-up would be 31 and 51. Those two discharges are the fit behind 13.5 and 47.
+    """
+    loaded = cells()
+    expected = {"B0005": 50, "B0006": 30, "B0007": 62, "B0018": 38}
+    for cell_id, known in expected.items():
+        end_of_life = loaded[cell_id].end_of_life
+        assert end_of_life is not None
+        assert backtest.known_at(0.5, end_of_life) == known
