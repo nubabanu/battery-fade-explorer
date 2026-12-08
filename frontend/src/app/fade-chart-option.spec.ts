@@ -93,7 +93,8 @@ describe('fadeChartOption', () => {
     const [known] = seriesOf(fadeChartOption(cell, null, 4, false));
 
     expect(known.markLine?.data[0].yAxis).toBe(1.6);
-    expect(known.markLine?.data[0].label?.formatter).toBe('80 % of first capacity');
+    const share = Math.round((cell.threshold_ah / cell.first_capacity_ah) * 100);
+    expect(known.markLine?.data[0].label?.formatter).toBe(`${share} % of first capacity`);
     expect(known.markLine?.data[1].xAxis).toBe(5);
   });
 

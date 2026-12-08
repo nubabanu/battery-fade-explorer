@@ -26,7 +26,9 @@ disallow_untyped_calls = false
 
 [tool.vulture]
 paths = ["app", "../scripts/prepare_data.py"]
-min_confidence = 80
+min_confidence = 60
+# FastAPI route functions. The decorator registers them; nothing in this package calls them.
+ignore_decorators = ["@app.get"]
 
 [tool.importlinter]
 root_package = "app"

@@ -5,7 +5,7 @@ target-version = "py313"
 src = ["backend"]
 
 [lint]
-select = ["E", "F", "W", "I", "B", "UP", "SIM", "C90", "PL", "RUF"]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C90", "PL", "RUF", "ARG", "BLE"]
 ignore = [
     "PLR0913",  # explicit dataclass/forecast parameters
     "PLR2004",  # small numerical constants in tests and formatting

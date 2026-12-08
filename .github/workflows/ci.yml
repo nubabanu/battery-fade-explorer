@@ -40,6 +40,8 @@ jobs:
       - run: mypy
       - run: vulture
       - run: lint-imports
+      - name: Copied blocks
+        run: pip install pylint==3.3.7 && pylint --disable=all --enable=duplicate-code --fail-on=R0801 --min-similarity-lines=8 app --ignore=tests
       - run: coverage run -m pytest -q
       - name: Coverage table in the run summary
         if: ${{ !cancelled() }}

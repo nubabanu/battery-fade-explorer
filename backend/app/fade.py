@@ -40,9 +40,6 @@ class Line:
     intercept: float
     slope: float
 
-    def at(self, discharge: float) -> float:
-        return self.intercept + self.slope * discharge
-
 
 def whole_history(capacity: Sequence[float]) -> Line:
     numbers = np.arange(1, len(capacity) + 1)
