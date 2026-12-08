@@ -111,14 +111,16 @@ class BacktestResponse(BaseModel):
 def summary_of(cell: Cell) -> dict[str, Any]:
     discharges = len(cell.capacity_ah)
     first_capacity_ah = cell.capacity_ah[0]
+    min_known = MIN_KNOWN
+    recent_window = RECENT_WINDOW
     return {
         "id": cell.id,
         "discharges": discharges,
         "first_capacity_ah": first_capacity_ah,
         "threshold_ah": cell.threshold_ah,
         "end_of_life": cell.end_of_life,
-        "min_known": MIN_KNOWN,
-        "recent_window": RECENT_WINDOW,
+        "min_known": min_known,
+        "recent_window": recent_window,
     }
 
 
