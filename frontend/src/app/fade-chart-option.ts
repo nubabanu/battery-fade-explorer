@@ -89,12 +89,20 @@ function measuredPoints(
   };
 }
 
+/** Percent of the first capacity that this cell's threshold marks (backend END_OF_LIFE_SHARE). */
+function thresholdSharePercent(cell: CellSummary): number {
+  return Math.round((cell.threshold_ah / cell.first_capacity_ah) * 100);
+}
+
 /** The dashed threshold line and the vertical line at the measured end of life. */
 function cellMarkers(cell: CellSummary, colours: ChartColours): MarkLineComponentOption {
   const markers: NonNullable<MarkLineComponentOption['data']> = [
     {
       yAxis: cell.threshold_ah,
-      label: { formatter: '80 % of first capacity', position: 'insideStartBottom' },
+      label: {
+        formatter: `${thresholdSharePercent(cell)} % of first capacity`,
+        position: 'insideStartBottom',
+      },
       lineStyle: { color: colours.mutedText, type: 'dashed' },
     },
   ];

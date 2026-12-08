@@ -108,13 +108,16 @@ class BacktestResponse(BaseModel):
 
 
 def summary_of(cell: Cell) -> dict[str, Any]:
+    discharges = len(cell.capacity_ah)
+    first_capacity_ah = cell.capacity_ah[0]
+    min_known = MIN_KNOWN
     return {
         "id": cell.id,
-        "discharges": len(cell.capacity_ah),
-        "first_capacity_ah": cell.capacity_ah[0],
+        "discharges": discharges,
+        "first_capacity_ah": first_capacity_ah,
         "threshold_ah": cell.threshold_ah,
         "end_of_life": cell.end_of_life,
-        "min_known": MIN_KNOWN,
+        "min_known": min_known,
     }
 
 
@@ -151,22 +154,23 @@ def get_prediction(
         predictions = predict(cell.capacity_ah, known, cell.threshold_ah, cell.end_of_life)
     except ValueError as problem:
         raise HTTPException(status_code=422, detail=str(problem)) from problem
+    methods = [
+        {
+            "method": prediction.method,
+            "label": prediction.label,
+            "intercept": prediction.line.intercept,
+            "slope": prediction.line.slope,
+            "predicted_end_of_life": prediction.predicted_end_of_life,
+            "error": prediction.error,
+        }
+        for prediction in predictions
+    ]
     return {
         "cell": cell.id,
         "known": known,
         "threshold_ah": cell.threshold_ah,
         "measured_end_of_life": cell.end_of_life,
-        "methods": [
-            {
-                "method": prediction.method,
-                "label": prediction.label,
-                "intercept": prediction.line.intercept,
-                "slope": prediction.line.slope,
-                "predicted_end_of_life": prediction.predicted_end_of_life,
-                "error": prediction.error,
-            }
-            for prediction in predictions
-        ],
+        "methods": methods,
     }
 
 
@@ -175,10 +179,16 @@ def get_backtest() -> dict[str, Any]:
     loaded = cells()
     rows = backtest.run(loaded)
     fixed_rows = backtest.run_at_discharges(loaded)
+    summary = [backtest.summary_row(item) for item in backtest.summarise(rows)]
+    fixed_discharge_summary = [
+        backtest.fixed_summary_row(item) for item in backtest.summarise_at_discharges(fixed_rows)
+    ]
+    fixed_discharge_rows = [vars(row) for row in fixed_rows]
+    quadratic_half_life_errors = backtest.quadratic_end_of_life_errors(loaded)
     return {
-        "summary": [vars(item) for item in backtest.summarise(rows)],
+        "summary": summary,
         "rows": [vars(row) for row in rows],
-        "fixed_discharge_summary": [vars(item) for item in backtest.summarise_at_discharges(fixed_rows)],
-        "fixed_discharge_rows": [vars(row) for row in fixed_rows],
-        "quadratic_half_life_errors": backtest.quadratic_end_of_life_errors(loaded),
+        "fixed_discharge_summary": fixed_discharge_summary,
+        "fixed_discharge_rows": fixed_discharge_rows,
+        "quadratic_half_life_errors": quadratic_half_life_errors,
     }

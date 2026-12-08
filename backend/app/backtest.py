@@ -63,6 +63,27 @@ class FixedDischargeSummary:
     cells_without_prediction: int
 
 
+def summary_row(item: BacktestSummary) -> dict[str, float | int | str | None]:
+    return {
+        "share": item.share,
+        "method": item.method,
+        "label": item.label,
+        "mean_absolute_error": item.mean_absolute_error,
+        "cells_without_prediction": item.cells_without_prediction,
+    }
+
+
+def fixed_summary_row(item: FixedDischargeSummary) -> dict[str, float | str | int | None]:
+    return {
+        "known": item.known,
+        "method": item.method,
+        "label": item.label,
+        "active_cells": item.active_cells,
+        "mean_absolute_error": item.mean_absolute_error,
+        "cells_without_prediction": item.cells_without_prediction,
+    }
+
+
 def known_at(share: float, end_of_life: int) -> int:
     """Discharges known at this share of life; never fewer than the recent-trend window.
 
@@ -114,14 +135,20 @@ def run(cells: dict[str, Cell]) -> list[BacktestRow]:
     return rows
 
 
+def _mean_absolute_error(errors: list[int | None]) -> tuple[float | None, int]:
+    """Mean absolute error, or None when a forecast is missing or there is nothing to average."""
+    valid = [abs(error) for error in errors if error is not None]
+    missing = len(errors) - len(valid)
+    average = None if missing or not valid else round(mean(valid), 1)
+    return average, missing
+
+
 def summarise(rows: list[BacktestRow]) -> list[BacktestSummary]:
     summaries: list[BacktestSummary] = []
     for share in SHARES:
         for method in METHODS:
             errors = [row.error for row in rows if row.share == share and row.method == method.key]
-            valid = [abs(error) for error in errors if error is not None]
-            missing = len(errors) - len(valid)
-            average = None if missing or not valid else round(mean(valid), 1)
+            average, missing = _mean_absolute_error(errors)
             summaries.append(BacktestSummary(share, method.key, method.label, average, missing))
     return summaries
 
@@ -159,8 +186,6 @@ def summarise_at_discharges(
     for known in checkpoints:
         for method in METHODS:
             matching = [row for row in rows if row.known == known and row.method == method.key]
-            valid = [abs(row.error) for row in matching if row.error is not None]
-            missing = len(matching) - len(valid)
-            average = None if missing or not valid else round(mean(valid), 1)
+            average, missing = _mean_absolute_error([row.error for row in matching])
             summaries.append(FixedDischargeSummary(known, method.key, method.label, len(matching), average, missing))
     return summaries
