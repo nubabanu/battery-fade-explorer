@@ -1,15 +1,19 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Zuhal Karadavut
 
-"""Two simple ways to say when a cell will reach its end-of-life threshold.
+"""Forecasts of when a cell will reach its end-of-life threshold.
 
-Both draw a straight line through capacity measurements that are already known and
-follow it down to the threshold. They differ in which measurements they trust:
+Two of them draw a straight line through capacity measurements that are already known
+and follow it down to the threshold. They differ in which measurements they trust:
 
 * whole history: an ordinary least-squares line through every known discharge.
 * recent trend: a line through the last 30 known discharges whose slope is the median
   of the slopes between all pairs of points (Theil-Sen). The median ignores the
   jumps a cell shows when it recovers some capacity after a rest.
+
+A quadratic least-squares fit through those same known discharges is a third check.
+It stays out of the two forecasts above: the page draws straight lines, and a
+quadratic that turns upward can miss the threshold entirely.
 """
 
 from __future__ import annotations
@@ -24,6 +28,9 @@ import numpy as np
 RECENT_WINDOW = 30
 MIN_KNOWN = 10
 FLAT_SLOPE = 1e-9  # Ah per discharge; a cell losing less than this is not ageing
+# Ah per discharge squared. Below this the quadratic formula is unstable and the
+# curve is already the least-squares line, so the straight-line crossing is used.
+FLAT_CURVATURE = 1e-12
 
 
 @dataclass(frozen=True)
@@ -67,6 +74,58 @@ def crossing(line: Line, threshold: float, after: int) -> int | None:
         return None
     exact = (threshold - line.intercept) / line.slope
     return max(math.ceil(exact), after + 1)
+
+
+@dataclass(frozen=True)
+class Quadratic:
+    """capacity = intercept + slope * discharge + curvature * discharge^2"""
+
+    intercept: float
+    slope: float
+    curvature: float
+
+    def at(self, discharge: float) -> float:
+        return self.intercept + self.slope * discharge + self.curvature * discharge * discharge
+
+
+def quadratic_history(capacity: Sequence[float]) -> Quadratic:
+    """Least-squares quadratic through every discharge, numbered from 1 as in `whole_history`."""
+    numbers = np.arange(1, len(capacity) + 1, dtype=float)
+    curvature, slope, intercept = np.polyfit(numbers, np.asarray(capacity, dtype=float), 2)
+    return Quadratic(float(intercept), float(slope), float(curvature))
+
+
+def quadratic_crossing(curve: Quadratic, threshold: float, after: int) -> int | None:
+    """First discharge later than `after` at which the quadratic is at or below the threshold.
+
+    Returns None when the curve never gets there. A positive curvature can bottom
+    out above the threshold, and then the cell has no end of life on this fit.
+    """
+    if abs(curve.curvature) <= FLAT_CURVATURE:
+        return crossing(Line(curve.intercept, curve.slope), threshold, after)
+
+    discriminant = curve.slope * curve.slope - 4 * curve.curvature * (curve.intercept - threshold)
+    if discriminant < 0:
+        return after + 1 if curve.curvature < 0 else None
+
+    sqrt_discriminant = math.sqrt(discriminant)
+    twice_curvature = 2 * curve.curvature
+    high = max(
+        (-curve.slope - sqrt_discriminant) / twice_curvature,
+        (-curve.slope + sqrt_discriminant) / twice_curvature,
+    )
+    # Past the later root an upward curve is back above the threshold and stays
+    # there; a downward curve may still sit just above it through rounding at high.
+    last = max(math.ceil(high), after + 1)
+    for discharge in range(after + 1, last + 1):
+        if curve.at(discharge) <= threshold:
+            return discharge
+    if curve.curvature < 0:
+        discharge = last + 1
+        while curve.at(discharge) > threshold:
+            discharge += 1
+        return discharge
+    return None
 
 
 @dataclass(frozen=True)

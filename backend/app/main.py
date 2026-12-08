@@ -102,6 +102,9 @@ class BacktestResponse(BaseModel):
     rows: list[BacktestRow]
     fixed_discharge_summary: list[FixedDischargeSummary]
     fixed_discharge_rows: list[FixedDischargeRow]
+    # Signed end-of-life miss of a quadratic fit at half the life, study-cell order.
+    # Null when that curve never reaches the threshold.
+    quadratic_half_life_errors: list[int | None]
 
 
 def summary_of(cell: Cell) -> dict[str, Any]:
@@ -177,4 +180,5 @@ def get_backtest() -> dict[str, Any]:
         "rows": [vars(row) for row in rows],
         "fixed_discharge_summary": [vars(item) for item in backtest.summarise_at_discharges(fixed_rows)],
         "fixed_discharge_rows": [vars(row) for row in fixed_rows],
+        "quadratic_half_life_errors": backtest.quadratic_end_of_life_errors(loaded),
     }

@@ -3,7 +3,16 @@
 
 import pytest
 
-from app.fade import Line, crossing, predict, recent_trend, whole_history
+from app.fade import (
+    Line,
+    Quadratic,
+    crossing,
+    predict,
+    quadratic_crossing,
+    quadratic_history,
+    recent_trend,
+    whole_history,
+)
 
 
 def straight_fade(start: float, loss_per_discharge: float, count: int) -> list[float]:
@@ -52,6 +61,55 @@ def test_crossing_is_never_in_the_known_past():
 def test_crossing_is_none_when_the_line_does_not_fall():
     assert crossing(Line(intercept=2.0, slope=0.0), threshold=1.6, after=10) is None
     assert crossing(Line(intercept=2.0, slope=0.001), threshold=1.6, after=10) is None
+
+
+def test_quadratic_history_recovers_a_parabola():
+    capacity = [1.8 - 0.002 * number - 0.00005 * number * number for number in range(1, 41)]
+    curve = quadratic_history(capacity)
+    assert curve.intercept == pytest.approx(1.8)
+    assert curve.slope == pytest.approx(-0.002)
+    assert curve.curvature == pytest.approx(-0.00005)
+
+
+def test_quadratic_crossing_is_the_first_discharge_inside_an_upward_dip():
+    # 0.01 * (n - 50)^2 + 1.0, which is at or below 1.5 from discharge 43.
+    curve = Quadratic(intercept=26.0, slope=-1.0, curvature=0.01)
+    assert quadratic_crossing(curve, threshold=1.5, after=30) == 43
+
+
+def test_quadratic_crossing_follows_a_downward_curve():
+    # 2 - 0.0002 * n^2 is at or below 1.6 from discharge 45.
+    curve = Quadratic(intercept=2.0, slope=0.0, curvature=-0.0002)
+    assert quadratic_crossing(curve, threshold=1.6, after=10) == 45
+
+
+def test_quadratic_crossing_handles_a_downward_curve_always_below_the_threshold():
+    curve = Quadratic(intercept=1.0, slope=0.0, curvature=-0.001)
+    assert curve.at(11) <= 1.6
+    assert quadratic_crossing(curve, threshold=1.6, after=10) == 11
+
+
+def test_quadratic_crossing_continues_past_a_rounded_root_on_a_downward_curve():
+    # The exact root is 45, where float arithmetic leaves curve.at(45) just above 1.6.
+    curve = Quadratic(intercept=2.095, slope=-0.002, curvature=-0.0002)
+    assert curve.at(45) > 1.6
+    assert curve.at(46) <= 1.6
+    assert quadratic_crossing(curve, threshold=1.6, after=30) == 46
+
+
+def test_quadratic_crossing_is_none_when_the_curve_stays_above_the_threshold():
+    curve = Quadratic(intercept=2.0, slope=0.0, curvature=0.001)
+    assert quadratic_crossing(curve, threshold=1.6, after=10) is None
+
+
+def test_quadratic_crossing_is_none_when_the_dip_is_already_in_the_past():
+    curve = Quadratic(intercept=26.0, slope=-1.0, curvature=0.01)
+    assert quadratic_crossing(curve, threshold=1.5, after=80) is None
+
+
+def test_quadratic_crossing_of_a_flat_curve_matches_the_straight_line():
+    curve = Quadratic(intercept=2.0, slope=-0.004, curvature=0.0)
+    assert quadratic_crossing(curve, threshold=1.6, after=40) == crossing(Line(2.0, -0.004), 1.6, 40)
 
 
 def test_predict_is_exact_on_a_straight_fade():
