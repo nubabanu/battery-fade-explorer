@@ -83,6 +83,20 @@ def test_quadratic_crossing_follows_a_downward_curve():
     assert quadratic_crossing(curve, threshold=1.6, after=10) == 45
 
 
+def test_quadratic_crossing_handles_a_downward_curve_always_below_the_threshold():
+    curve = Quadratic(intercept=1.0, slope=0.0, curvature=-0.001)
+    assert curve.at(11) <= 1.6
+    assert quadratic_crossing(curve, threshold=1.6, after=10) == 11
+
+
+def test_quadratic_crossing_continues_past_a_rounded_root_on_a_downward_curve():
+    # The exact root is 45, where float arithmetic leaves curve.at(45) just above 1.6.
+    curve = Quadratic(intercept=2.095, slope=-0.002, curvature=-0.0002)
+    assert curve.at(45) > 1.6
+    assert curve.at(46) <= 1.6
+    assert quadratic_crossing(curve, threshold=1.6, after=30) == 46
+
+
 def test_quadratic_crossing_is_none_when_the_curve_stays_above_the_threshold():
     curve = Quadratic(intercept=2.0, slope=0.0, curvature=0.001)
     assert quadratic_crossing(curve, threshold=1.6, after=10) is None

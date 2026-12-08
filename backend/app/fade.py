@@ -106,7 +106,7 @@ def quadratic_crossing(curve: Quadratic, threshold: float, after: int) -> int | 
 
     discriminant = curve.slope * curve.slope - 4 * curve.curvature * (curve.intercept - threshold)
     if discriminant < 0:
-        return None
+        return after + 1 if curve.curvature < 0 else None
 
     sqrt_discriminant = math.sqrt(discriminant)
     twice_curvature = 2 * curve.curvature
@@ -115,11 +115,16 @@ def quadratic_crossing(curve: Quadratic, threshold: float, after: int) -> int | 
         (-curve.slope + sqrt_discriminant) / twice_curvature,
     )
     # Past the later root an upward curve is back above the threshold and stays
-    # there; a downward curve is already at or below it and stays there.
+    # there; a downward curve may still sit just above it through rounding at high.
     last = max(math.ceil(high), after + 1)
     for discharge in range(after + 1, last + 1):
         if curve.at(discharge) <= threshold:
             return discharge
+    if curve.curvature < 0:
+        discharge = last + 1
+        while curve.at(discharge) > threshold:
+            discharge += 1
+        return discharge
     return None
 
 
